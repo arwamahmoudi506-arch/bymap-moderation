@@ -34,9 +34,8 @@ function blockChange() {
   throw new Error('Audit log is append-only');
 }
 
-auditSchema.pre('save', function (next) {
-  if (!this.isNew) return next(blockChange());
-  next();
+auditSchema.pre('save', async function () {
+  if (!this.isNew) blockChange();
 });
 
 for (const op of [
@@ -47,8 +46,8 @@ for (const op of [
   'deleteMany',
   'findOneAndDelete'
 ]) {
-  auditSchema.pre(op, function (next) {
-    next(blockChange());
+  auditSchema.pre(op, async function () {
+    blockChange();
   });
 }
 

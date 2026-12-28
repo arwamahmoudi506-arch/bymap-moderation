@@ -10,6 +10,7 @@
     "check:db": "node src/config/checkDb.js",
     "check:models": "node src/config/checkModels.js",
     "check:seed": "node src/config/checkSeed.js",
+    "check:auth": "node src/config/checkAuth.js",
     "test": "vitest run"
   },
   "dependencies": {
