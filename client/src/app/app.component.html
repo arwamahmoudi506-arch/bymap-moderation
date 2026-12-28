@@ -1,0 +1,22 @@
+@if (auth.user()) {
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">ByMap Moderation</span>
+      <nav class="nav">
+        <a routerLink="/reports" routerLinkActive="active">Moderation queue</a>
+        <a routerLink="/statistics" routerLinkActive="active">Statistics</a>
+        @if (auth.hasRole('admin')) {
+          <a routerLink="/audit" routerLinkActive="active">Audit log</a>
+        }
+      </nav>
+      <div class="user-box">
+        <span>{{ auth.user()?.name }} ({{ auth.user()?.role }})</span>
+        <button type="button" class="btn btn-light" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+}
+
+<main class="container">
+  <router-outlet />
+</main>

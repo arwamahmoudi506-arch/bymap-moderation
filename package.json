@@ -9,6 +9,7 @@
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test",
     "install:client": "npm --prefix client install",
-    "start:client": "npm --prefix client start"
+    "start:client": "npm --prefix client start",
+    "build:client": "npm --prefix client run build"
   }
 }

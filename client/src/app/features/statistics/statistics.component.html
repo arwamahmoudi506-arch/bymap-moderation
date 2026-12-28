@@ -1,0 +1,86 @@
+<h1>Statistics</h1>
+
+<div class="filters">
+  <label>
+    Period
+    <select [value]="days()" (change)="setDays(+$any($event.target).value)">
+      <option [value]="7">Last 7 days</option>
+      <option [value]="30">Last 30 days</option>
+      <option [value]="90">Last 90 days</option>
+    </select>
+  </label>
+  <span class="muted" style="align-self: flex-end;">
+    Dates in {{ stats()?.timezone || 'Africa/Tunis' }}
+  </span>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+@if (loading()) {
+  <p class="muted">Loading statistics...</p>
+} @else if (stats(); as s) {
+  <div class="cards">
+    <div class="card">
+      <div class="stat-value">{{ s.totals.received }}</div>
+      <div class="stat-label">Reports received</div>
+    </div>
+    <div class="card">
+      <div class="stat-value">{{ s.totals.handled }}</div>
+      <div class="stat-label">Reports handled</div>
+    </div>
+    <div class="card">
+      <div class="stat-value">{{ s.totals.open }}</div>
+      <div class="stat-label">Still open</div>
+    </div>
+    <div class="card">
+      <div class="stat-value">{{ s.totals.avgHandlingHours }} h</div>
+      <div class="stat-label">Average handling time</div>
+    </div>
+  </div>
+
+  <div class="grid-two">
+    <section class="card">
+      <h2>Received and handled per day</h2>
+      <p class="meta legend">
+        <span class="bar-received"></span> Received
+        &nbsp;&nbsp;
+        <span class="bar-handled"></span> Handled
+      </p>
+      @for (d of s.days; track d.date) {
+        <div class="bar-row" [title]="d.date + ': ' + d.received + ' received, ' + d.handled + ' handled'">
+          <span class="meta">{{ d.date.slice(5) }}</span>
+          <div class="bar-track">
+            <div class="bar-received" [style.width.%]="(d.received / maxDaily()) * 50"></div>
+            <div class="bar-handled" [style.width.%]="(d.handled / maxDaily()) * 50"></div>
+          </div>
+          <span class="meta">{{ d.received }} / {{ d.handled }}</span>
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Per city</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>City</th>
+            <th>Received</th>
+            <th>Handled</th>
+            <th>Open</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of s.cities; track c.city) {
+            <tr>
+              <td><strong>{{ c.city }}</strong></td>
+              <td>{{ c.received }}</td>
+              <td>{{ c.handled }}</td>
+              <td>{{ c.open }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+}

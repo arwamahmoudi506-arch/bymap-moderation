@@ -1,0 +1,54 @@
+<h1>Audit log (admin only)</h1>
+
+<div class="card">
+  <div class="filters">
+    <label>
+      Action
+      <select [ngModel]="action()" (ngModelChange)="setAction($event)">
+        <option value="">All actions</option>
+        @for (a of actions; track a) {
+          <option [value]="a">{{ a }}</option>
+        }
+      </select>
+    </label>
+    <span class="muted" style="align-self: flex-end;">{{ total() }} entries · newest first · append-only</span>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+  @if (loading()) {
+    <p class="muted">Loading audit log...</p>
+  } @else if (items().length === 0) {
+    <p class="muted">No entries found.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>When (Tunis)</th>
+          <th>Who</th>
+          <th>Action</th>
+          <th>Before</th>
+          <th>After</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of items(); track entry._id) {
+          <tr>
+            <td>{{ entry.createdAt | date: 'dd/MM/yyyy HH:mm': '+0100' }}</td>
+            <td>{{ entry.actorEmail }}</td>
+            <td><strong>{{ entry.action }}</strong></td>
+            <td><pre class="json">{{ entry.before | json }}</pre></td>
+            <td><pre class="json">{{ entry.after | json }}</pre></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <div class="pager">
+    <button type="button" class="btn btn-light" [disabled]="page() <= 1" (click)="prevPage()">Previous</button>
+    <span class="muted">Page {{ page() }} / {{ totalPages() || 1 }}</span>
+    <button type="button" class="btn btn-light" [disabled]="page() >= totalPages()" (click)="nextPage()">Next</button>
+  </div>
+</div>

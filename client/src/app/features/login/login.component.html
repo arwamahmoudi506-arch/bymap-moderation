@@ -1,0 +1,26 @@
+<div class="card" style="max-width: 420px; margin: 60px auto;">
+  <h1>ByMap Moderation</h1>
+  <p class="muted">Sign in with your admin or moderator account.</p>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <p>
+      <label for="email">Email</label><br />
+      <input id="email" name="email" type="email" [(ngModel)]="email" required style="width: 100%;" />
+    </p>
+    <p>
+      <label for="password">Password</label><br />
+      <input id="password" name="password" type="password" [(ngModel)]="password" required style="width: 100%;" />
+    </p>
+    <button type="submit" class="btn" [disabled]="loading">
+      {{ loading ? 'Signing in...' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p class="meta" style="margin-top: 16px;">
+    Demo accounts are listed in the README. Passwords are read from <code>server/.env</code>.
+  </p>
+</div>

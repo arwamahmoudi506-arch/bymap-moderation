@@ -1,0 +1,145 @@
+<h1>Moderation queue</h1>
+
+<div class="grid-two">
+  <section class="card">
+    <h2>Reports ({{ total() }})</h2>
+
+    <div class="filters">
+      <label>
+        Status
+        <select [ngModel]="status()" (ngModelChange)="setStatus($event)">
+          <option value="open">Open</option>
+          <option value="handled">Handled</option>
+          <option value="">All</option>
+        </select>
+      </label>
+      <label>
+        Reason
+        <select [ngModel]="reason()" (ngModelChange)="setReason($event)">
+          <option value="">All reasons</option>
+          @for (r of reasons; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        City
+        <select [ngModel]="city()" (ngModelChange)="setCity($event)">
+          <option value="">All cities</option>
+          @for (c of cities(); track c._id) {
+            <option [value]="c._id">{{ c.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (listError()) {
+      <div class="alert alert-error">{{ listError() }}</div>
+    }
+    @if (listLoading()) {
+      <p class="muted">Loading reports...</p>
+    } @else if (items().length === 0) {
+      <p class="muted">No reports match these filters.</p>
+    } @else {
+      <ul class="list">
+        @for (item of items(); track item._id) {
+          <li>
+            <button
+              type="button"
+              class="row-btn"
+              [class.selected]="selectedId() === item._id"
+              (click)="selectReport(item._id)"
+            >
+              <span class="row-title">{{ item.post?.title || 'Post unavailable' }}</span>
+              <span class="meta">
+                <span class="badge" [class.badge-open]="item.status === 'open'" [class.badge-handled]="item.status === 'handled'">
+                  {{ item.status }}
+                </span>
+                {{ item.reason }} · {{ item.city?.name }} · {{ item.createdAt | date: 'dd/MM/yyyy HH:mm': '+0100' }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="pager">
+      <button type="button" class="btn btn-light" [disabled]="page() <= 1" (click)="prevPage()">Previous</button>
+      <span class="muted">Page {{ page() }} / {{ totalPages() || 1 }}</span>
+      <button type="button" class="btn btn-light" [disabled]="page() >= totalPages()" (click)="nextPage()">Next</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Report detail</h2>
+
+    @if (detailError()) {
+      <div class="alert alert-error">{{ detailError() }}</div>
+    }
+    @if (detailLoading()) {
+      <p class="muted">Loading detail...</p>
+    } @else if (!detail()) {
+      <p class="muted">Select a report on the left.</p>
+    } @else {
+      @if (success()) {
+        <div class="alert alert-success">{{ success() }}</div>
+      }
+      @if (actionError()) {
+        <div class="alert alert-error">{{ actionError() }}</div>
+      }
+
+      <div class="detail-block">
+        <h3>Report</h3>
+        <p><strong>Reason:</strong> {{ detail()!.report.reason }} · <strong>Status:</strong> {{ detail()!.report.status }}</p>
+        <p><strong>Description:</strong> {{ detail()!.report.description || '—' }}</p>
+        <p class="meta">Received {{ detail()!.report.createdAt | date: 'dd/MM/yyyy HH:mm': '+0100' }}</p>
+        @if (detail()!.report.status === 'handled') {
+          <p class="meta">
+            Decision: {{ detail()!.report.decision }} — {{ detail()!.report.decisionReason }}
+          </p>
+        }
+      </div>
+
+      <div class="detail-block">
+        <h3>Post</h3>
+        <p><strong>{{ detail()!.post.title }}</strong> <span class="badge" [class.badge-active]="detail()!.post.status === 'active'" [class.badge-removed]="detail()!.post.status === 'removed'">{{ detail()!.post.status }}</span></p>
+        <p>{{ detail()!.post.text }}</p>
+        <p class="meta">
+          Place: {{ detail()!.post.placeName }} · {{ detail()!.post.city?.name }} / {{ detail()!.post.zone?.name }}
+        </p>
+        <p class="meta">
+          Author: {{ detail()!.post.author?.name }} ({{ detail()!.post.author?.email }})
+          <span class="badge" [class.badge-active]="detail()!.post.author?.status === 'active'" [class.badge-warned]="detail()!.post.author?.status === 'warned'" [class.badge-suspended]="detail()!.post.author?.status === 'suspended'">
+            {{ detail()!.post.author?.status }}
+          </span>
+        </p>
+      </div>
+
+      @if (detail()!.report.status === 'open') {
+        <div class="decision-box">
+          <label for="decision">Decision</label>
+          <select id="decision" [ngModel]="decision()" (ngModelChange)="decision.set($event)">
+            @for (d of decisions; track d.value) {
+              <option [value]="d.value">{{ d.label }}</option>
+            }
+          </select>
+
+          <label for="decisionReason">Written reason (required)</label>
+          <textarea
+            id="decisionReason"
+            placeholder="Explain why this decision was taken..."
+            [ngModel]="decisionReason()"
+            (ngModelChange)="decisionReason.set($event)"
+          ></textarea>
+
+          <button type="button" class="btn" style="margin-top: 10px;" [disabled]="saving()" (click)="applyDecision()">
+            {{ saving() ? 'Saving...' : 'Apply decision' }}
+          </button>
+          <p class="meta" style="margin-top: 8px;">
+            A decision on this post closes all open reports on the same post.
+          </p>
+        </div>
+      }
+    }
+  </section>
+</div>
