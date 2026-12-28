@@ -11,6 +11,7 @@
     "check:models": "node src/config/checkModels.js",
     "check:seed": "node src/config/checkSeed.js",
     "check:auth": "node src/config/checkAuth.js",
+    "check:api": "node src/config/checkApi.js",
     "test": "vitest run"
   },
   "dependencies": {
