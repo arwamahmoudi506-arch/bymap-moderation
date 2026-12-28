@@ -8,6 +8,7 @@
     "dev": "node --watch src/index.js",
     "seed": "node src/seed.js",
     "check:db": "node src/config/checkDb.js",
+    "check:models": "node src/config/checkModels.js",
     "test": "vitest run"
   },
   "dependencies": {
